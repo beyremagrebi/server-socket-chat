@@ -16,5 +16,5 @@ jobs:
       uses: actions/setup-go@v4
       with:
         go-version: '1.23.2'
-    # - name: Restart socket service with PM2
-    #   run: sudo pm2 restart go-socket
+    - name: Restart socket service with PM2
+      run: sudo pm2 restart go-socket

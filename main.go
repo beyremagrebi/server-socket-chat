@@ -2,60 +2,33 @@ package main
 
 import (
 	"fmt"
-	"log"
-	"net/http"
 
-	socketio "github.com/googollee/go-socket.io"
-	"github.com/googollee/go-socket.io/engineio"
-	"github.com/googollee/go-socket.io/engineio/transport"
-	"github.com/googollee/go-socket.io/engineio/transport/polling"
-	"github.com/googollee/go-socket.io/engineio/transport/websocket"
-	"github.com/proservices/socket-golang-server/mobile"
+	socketio "github.com/doquangtan/gofiber-socket.io"
+	"github.com/gofiber/fiber/v2"
 	"github.com/proservices/socket-golang-server/web"
 )
 
-var allowOriginFunc = func(r *http.Request) bool {
-	return true
+func socketIoRoute(app fiber.Router) {
+	io := socketio.New()
+
+	io.OnConnection(func(socket *socketio.Socket) {
+		fmt.Println("connected:", socket.Id)
+
+		socket.On("disconnect", func(event *socketio.EventPayload) {
+			fmt.Println("disconnect:", socket.Id)
+		})
+
+		web.RegisterEvents(socket)
+	})
+
+	app.Use("/", io.Middleware)
+	app.Route("/socket.io", io.Server)
 }
-
 func main() {
-	server := socketio.NewServer(&engineio.Options{
-		Transports: []transport.Transport{
-			&polling.Transport{
-				CheckOrigin: allowOriginFunc,
-			},
-			&websocket.Transport{
-				CheckOrigin: allowOriginFunc,
-			},
-		},
-	})
 
-	server.OnConnect("/", func(s socketio.Conn) error {
-		s.SetContext("")
-		fmt.Println("connected")
-		return nil
-	})
-	web.RegisterEvents(server)
-	mobile.RegisterEvents(server)
+	app := fiber.New(fiber.Config{})
+	app.Route("/", socketIoRoute)
 
-	server.OnError("/", func(s socketio.Conn, e error) {
-		log.Println("meet error:", e)
-	})
+	app.Listen(":8800")
 
-	server.OnDisconnect("/", func(s socketio.Conn, reason string) {
-		log.Println("closed", reason)
-	})
-
-	go func() {
-		if err := server.Serve(); err != nil {
-			log.Fatalf("socketio listen error: %s\n", err)
-		}
-	}()
-	defer server.Close()
-
-	http.Handle("/socket.io/", server)
-	http.Handle("/", http.FileServer(http.Dir("../asset")))
-
-	fmt.Println("Server running at Port:8800")
-	log.Fatal(http.ListenAndServe(":8800", nil))
 }

@@ -7,6 +7,7 @@ import (
 	"github.com/gofiber/fiber/v2"
 	"github.com/gofiber/fiber/v2/middleware/cors"
 	"github.com/proservices/socket-golang-server/web"
+	"github.com/proservices/socket-golang-server/chat"
 )
 
 func socketIoRoute(app fiber.Router) {
@@ -20,6 +21,7 @@ func socketIoRoute(app fiber.Router) {
 		})
 
 		web.RegisterEvents(socket)
+		chat.RegisterEvents(socket)
 	})
 
 	app.Use("/", io.Middleware)

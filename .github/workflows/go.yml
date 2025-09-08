@@ -7,15 +7,14 @@ on:
 jobs:
 
   build:
-    runs-on: go-prod
+    runs-on: prod
     steps:
-   # - run: sudo chown -R $(whoami) /home/ubuntu/mail/actions-runner/_work/square-mail/square-mail/bin/
+    - run: sudo chown -R $(whoami) /home/ubuntu/go-socket/socket-runner/_work/socket-golang-server/socket-golang-server/bin/
     - uses: actions/checkout@v4
 
     - name: Set up Go
       uses: actions/setup-go@v4
       with:
-        go-version: '1.18.1'
-
-    - name: run
-      #run: sudo pm2 restart email
+        go-version: '1.23.2'
+    - name: Restart socket service with PM2
+      run: sudo pm2 restart socket
